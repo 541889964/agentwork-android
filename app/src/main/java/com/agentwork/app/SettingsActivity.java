@@ -172,18 +172,7 @@ public class SettingsActivity extends Activity {
         refresh();
     }
 
-    /** API 21 兼容的 SeekBar 监听（避免 java.util.function 需 API 24 的问题） */
-    private interface IntFn { void run(int v); }
-
-    private SeekBar.OnSeekBarChangeListener simpleSeek(IntFn fn) {
-        return new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int v, boolean fromUser) {
-                if (fromUser) fn.run(v);
-            }
-            @Override public void onStartTrackingTouch(SeekBar s) { }
-            @Override public void onStopTrackingTouch(SeekBar s) { }
-        };
-    }
+    
 
     private void syncHead(String type) {
         findViewById(R.id.headColor).setVisibility(Prefs.BG_COLOR.equals(type) ? View.VISIBLE : View.GONE);
@@ -209,18 +198,7 @@ public class SettingsActivity extends Activity {
         if (Prefs.BG_IMAGE.equals(t)) syncHead(t);
     }
 
-    /** API 21 兼容的 SeekBar 监听（避免 java.util.function 需 API 24 的问题） */
-    private interface IntFn { void run(int v); }
-
-    private SeekBar.OnSeekBarChangeListener simpleSeek(IntFn fn) {
-        return new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int v, boolean fromUser) {
-                if (fromUser) fn.run(v);
-            }
-            @Override public void onStartTrackingTouch(SeekBar s) { }
-            @Override public void onStopTrackingTouch(SeekBar s) { }
-        };
-    }
+    
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -244,5 +222,18 @@ public class SettingsActivity extends Activity {
 
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
+    }
+
+    /** API 21 兼容的 SeekBar 监听（避免 java.util.function 需 API 24 的问题） */
+    private interface IntFn { void run(int v); }
+
+    private SeekBar.OnSeekBarChangeListener simpleSeek(IntFn fn) {
+        return new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int v, boolean fromUser) {
+                if (fromUser) fn.run(v);
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) { }
+        };
     }
 }

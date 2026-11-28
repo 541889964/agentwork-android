@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
         ChatStore.save(this, sessionId, sessionTitle, engine.getConversationId(), engine.exportMessages(), msgs);
     }
 
-    // ---------------- 发送与引擎回调 ----------------
+        // ---------------- 发送与引擎回调 ----------------
     private void send() {
         String text = etInput.getText().toString().trim();
         if (text.isEmpty()) return;
@@ -207,35 +207,35 @@ public class MainActivity extends Activity {
         saveSession();
         adapter.notifyDataSetChanged();
 
-        // DSH 插件的系统提示词接管（replace）或追加（append）；默认 v3
+        final Msg[] activeToolMsg = {null};
+
         String sysOverride = null;
         if ("replace".equals(prefs.promptMode()) && !prefs.promptReplace().isEmpty()) {
             sysOverride = prefs.promptReplace();
         } else if (!prefs.promptAppend().isEmpty()) {
-            sysOverride = AgentEngine.SYSTEM_PROMPT + "\n【附加指令】\n" + prefs.promptAppend();
+            sysOverride = AgentEngine.SYSTEM_PROMPT + "
+【附加指令】
+" + prefs.promptAppend();
         }
+
         engine.startAgent(text, new AgentEngine.Callback() {
             @Override public void onThinking(int step) {
                 runOnUiThread(() -> {
-                    streamBuf = "";
-                    streamTarget = -1;
-                    msgs.add(new Msg(Msg.T_STATUS, "• 第 " + step + " 步 · 思考中…"));
-                    trimStatus();
-                    adapter.notifyDataSetChanged();
+                    tvEngineState.setText("Agent 正在深度执行 (Step " + step + ")...");
+                    tvEngineState.setTextColor(prefs.accentColor());
                 });
             }
 
             @Override public void onPartial(String delta) {
                 runOnUiThread(() -> {
-                    if (streamTarget == -1) {
-                        Msg m = new Msg(Msg.T_AI, "");
+                    Msg last = msgs.isEmpty() ? null : msgs.get(msgs.size() - 1);
+                    if (last != null && last.type == Msg.T_AI && last.streaming) {
+                        last.text += delta;
+                    } else {
+                        Msg m = new Msg(Msg.T_AI, delta);
                         m.streaming = true;
                         msgs.add(m);
-                        streamTarget = msgs.size() - 1;
                     }
-                    streamBuf += delta;
-                    msgs.get(streamTarget).text = streamBuf;
-                    // 流式节流：90ms 合并一次刷新，长文本不卡列表
                     ui.removeCallbacks(flushRun);
                     ui.postDelayed(flushRun, 90);
                 });
@@ -243,15 +243,13 @@ public class MainActivity extends Activity {
 
             @Override public void onAiMessage(String fullText) {
                 runOnUiThread(() -> {
-                    if (streamTarget >= 0) {
-                        Msg m = msgs.get(streamTarget);
-                        m.streaming = false;
-                        m.text = fullText;
-                    } else {
+                    Msg last = msgs.isEmpty() ? null : msgs.get(msgs.size() - 1);
+                    if (last != null && last.type == Msg.T_AI && last.streaming) {
+                        last.streaming = false;
+                        last.text = fullText;
+                    } else if (fullText != null && !fullText.trim().isEmpty() && !fullText.contains("```bash")) {
                         msgs.add(new Msg(Msg.T_AI, fullText));
                     }
-                    streamTarget = -1;
-                    saveSession();
                     adapter.notifyDataSetChanged();
                 });
             }
@@ -262,32 +260,45 @@ public class MainActivity extends Activity {
 
             @Override public void onToolCall(String cmd) {
                 runOnUiThread(() -> {
-                    streamTarget = -1;
-                    Msg m = new Msg(Msg.T_TOOL, "");
-                    m.cmd = cmd;
-                    m.running = true;
-                    msgs.add(m);
+                    if (activeToolMsg[0] == null) {
+                        activeToolMsg[0] = new Msg(Msg.T_TOOL, "");
+                        activeToolMsg[0].cmd = "▶ 正在执行底层指令链...";
+                        activeToolMsg[0].result = ""; 
+                        activeToolMsg[0].running = true;
+                        msgs.add(activeToolMsg[0]);
+                    }
+                    activeToolMsg[0].result += "【执行命令】
+" + cmd + "
+
+";
                     adapter.notifyDataSetChanged();
                 });
             }
 
             @Override public void onToolResult(String cmd, boolean ok, String result) {
                 runOnUiThread(() -> {
-                    for (int i = msgs.size() - 1; i >= 0; i--) {
-                        if (msgs.get(i).type == Msg.T_TOOL && msgs.get(i).cmd.equals(cmd) && msgs.get(i).running) {
-                            msgs.get(i).running = false;
-                            msgs.get(i).ok = ok;
-                            msgs.get(i).result = result;
-                            break;
+                    if (activeToolMsg[0] != null) {
+                        activeToolMsg[0].result += "【执行结果】" + (ok ? "✅" : "❌") + "
+" + result + "
+
+";
+                        if (!ok) {
+                            activeToolMsg[0].cmd = "▶ 执行遇到阻碍，正在尝试自愈...";
                         }
                     }
-                    saveSession();
                     adapter.notifyDataSetChanged();
                 });
             }
 
             @Override public void onFinalAnswer(String answer) {
                 runOnUiThread(() -> {
+                    if (activeToolMsg[0] != null) {
+                        activeToolMsg[0].cmd = "✅ 执行链路已完成 (点击查看详情)";
+                        activeToolMsg[0].running = false;
+                        activeToolMsg[0].ok = true;
+                        activeToolMsg[0].expanded = false; 
+                        activeToolMsg[0] = null; 
+                    }
                     setSending(false);
                     saveSession();
                 });
@@ -295,10 +306,20 @@ public class MainActivity extends Activity {
 
             @Override public void onError(String msg) {
                 runOnUiThread(() -> {
+                    if (activeToolMsg[0] != null) {
+                        activeToolMsg[0].cmd = "❌ 执行链路异常中断";
+                        activeToolMsg[0].running = false;
+                        activeToolMsg[0].ok = false;
+                        activeToolMsg[0].result += "
+[异常] " + msg;
+                        activeToolMsg[0].expanded = true; 
+                        activeToolMsg[0] = null;
+                    } else {
+                        msgs.add(new Msg(Msg.T_STATUS, "✗ " + msg));
+                    }
                     setSending(false);
-                    msgs.add(new Msg(Msg.T_STATUS, "✗ " + msg));
-                    saveSession();
                     adapter.notifyDataSetChanged();
+                    saveSession();
                 });
             }
         }, sysOverride);
