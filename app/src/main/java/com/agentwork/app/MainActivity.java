@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
         ChatStore.save(this, sessionId, sessionTitle, engine.getConversationId(), engine.exportMessages(), msgs);
     }
 
-        // ---------------- 发送与引擎回调 ----------------
+            // ---------------- 发送与引擎回调 ----------------
     private void send() {
         String text = etInput.getText().toString().trim();
         if (text.isEmpty()) return;
