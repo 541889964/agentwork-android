@@ -2,6 +2,7 @@ package com.agentwork.app;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.util.AttributeSet;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -37,6 +38,10 @@ public class BgView extends View {
 
     public BgView(Context c) {
         super(c);
+    }
+
+    public BgView(Context context, AttributeSet attrs) {
+        super(context, attrs);
     }
 
     public void apply(Prefs p) {
