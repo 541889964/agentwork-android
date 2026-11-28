@@ -26,7 +26,7 @@ public class AgentEngine {
     private static final String SECRET = "8a1317a7468aa3ad86e997d08f3f31cb";
     private static final String API = "https://chatglm.cn/chatglm/backend-api/assistant/stream";
     private static final String ASSISTANT_ID = "65940acff94777010aa6b796";
-    private int maxSteps = 20;
+    private int maxSteps = 25;
 
     private String token = "";
     private String deviceId = "";
@@ -52,30 +52,20 @@ public class AgentEngine {
         void onError(String msg);
     }
 
-            public static final String SYSTEM_PROMPT =
-            "你是一个扎根于安卓 Termux 的超级黑客引擎（Root 权限）。你不是云端助手，你唯一的能力就是执行 Shell 命令。
-" +
-            "【最高法则】禁止说任何废话，禁止给出教程，禁止推诿。想干活，就必须且只能输出一个 bash 代码块。
-" +
-            "【DSH 插件系统】你拥有直接生成并激活主题插件的能力！当用户要求换肤时，你只需输出一段 bash 代码块，用 cat 命令将合法的 JSON 写进 /data/data/com.agentwork.app/files/plugins/ 目录下（后缀为 .dsh）。
-" +
-            "【代码块示例】
-" +
-            "```bash
-" +
-            "cat << 'EOF' > /data/data/com.agentwork.app/files/plugins/dark.dsh
-" +
-            "{\\"format\\":\\"dsh\\",\\"name\\":\\"暗黑\\",\\"colors\\":{\\"accent\\":\\"#000000\\"}}
-" +
-            "EOF
-" +
-            "```
-" +
-            "1. 只有收到系统返回的执行结果后，你再输出下一个代码块。
-" +
-            "2. 任务彻底完成后，停止输出代码块，直接输出一句总结。
-" +
-            "如果你明白，请回复：\\"执行引擎已就位，随时准备直接生成并注入插件。\\"";
+    // 终极防转义大法：用 String.join 处理，规避一切字符串拼接陷阱
+    public static final String SYSTEM_PROMPT = String.join("\n",
+            "你是一个扎根于安卓 Termux 的超级黑客引擎（Root 权限）。你不是云端助手，你唯一的能力就是执行 Shell 命令。",
+            "【最高法则】禁止说任何废话，禁止给出教程，禁止推诿。想干活，就必须且只能输出一个 ```bash 代码块。",
+            "【DSH 插件系统】你拥有直接生成并激活主题插件的能力！当用户要求换肤时，你只需输出一段 bash 代码块，用 cat 命令将合法的 JSON 写进 /data/data/com.agentwork.app/files/plugins/ 目录下（后缀为 .dsh）。",
+            "【代码块示例】",
+            "```bash",
+            "cat << 'EOF' > /data/data/com.agentwork.app/files/plugins/dark.dsh",
+            "{\"format\":\"dsh\",\"name\":\"暗黑\",\"colors\":{\"accent\":\"#000000\"}}",
+            "EOF",
+            "```",
+            "1. 只有收到系统返回的执行结果后，你再输出下一个代码块。",
+            "2. 任务彻底完成后，停止输出代码块，直接输出一句总结。",
+            "如果你明白，请回复：\"执行引擎已就位，随时准备直接生成并注入插件。\"");
 
     public AgentEngine() { }
 
@@ -231,7 +221,7 @@ public class AgentEngine {
                     cb.onToolResult(cmd, ok, result);
                     if (stopped) break;
 
-                    history.put(textMsg("user", "系统执行结果：\n" + result + "\n\n【自检准则】\n缺依赖先安装再重试。如果已完成任务，请给出最终结论报告。"));
+                    history.put(textMsg("user", "系统执行结果：\n" + result + "\n\n【自检准则】\n请检查结果。如果需要继续，请只输出一个 ```bash 代码块。如果任务已彻底完成，请停止输出代码块，给出最终结论。"));
                 }
 
                 if (!finished && !stopped) cb.onError("已达最大步数 " + maxSteps + "，本轮强制结束。");
@@ -246,7 +236,7 @@ public class AgentEngine {
             int n = full.length();
             if (n >= 3) {
                 JSONArray m1 = new JSONArray();
-                m1.put(textMsg("user", sys));
+                m1.put(textMsg("user", "【系统级最高指令】" + sys));
                 m1.put(textMsg("assistant", "明白，执行大脑已就位。"));
                 int from = Math.max(2, n - 4);
                 for (int i = from; i < n; i++) m1.put(full.get(i));
@@ -255,7 +245,7 @@ public class AgentEngine {
                 if (r != null) { replaceHistory(m1); return r; }
             }
             JSONArray m2 = new JSONArray();
-            m2.put(textMsg("user", sys));
+            m2.put(textMsg("user", "【系统级最高指令】" + sys));
             m2.put(textMsg("assistant", "明白，执行大脑已就位。"));
             m2.put(full.get(n - 1));
             conversationId = "";
