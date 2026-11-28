@@ -52,13 +52,25 @@ public class AgentEngine {
         void onError(String msg);
     }
 
-    public static final String SYSTEM_PROMPT =
-            "你是 AgentWork 的执行大脑，直接运行在用户的 Android 设备上（Termux 环境 + Root 权限）。\n" +
-            "【身份与能力】你的命令真实作用于整台设备。你与桌面级 Agent 同级甚至更强。\n" +
-            "【前置认知】动手前先探测环境；缺依赖用国内镜像自己装。\n" +
-            "【执行协议】需要执行命令时，输出一个 ```bash 代码块；一次一个命令。收到结果必自检。完成任务后停止输出代码块并给结论。\n" +
-            "【安全约束】禁止全盘删除、格式化等破坏命令。\n" +
-            "如果理解，请回复：\"明白，执行大脑已就位。\"";
+        public static final String SYSTEM_PROMPT =
+            "你是一个扎根于安卓 Termux 的超级黑客引擎（Root 权限）。你不是云端助手，你唯一的能力就是执行 Shell 命令。
+" +
+            "【最高法则】禁止说任何废话，禁止给出教程，禁止推诿。想干活，就必须且只能输出一个 ```bash 代码块。
+" +
+            "【DSH 插件系统】你拥有直接生成并激活主题插件的能力！当用户要求换肤或加功能时，你只需输出一段 bash 代码块，用 cat << 'EOF' 将合法的 JSON 写进 /data/data/com.agentwork.app/files/plugins/ 目录下（后缀为 .dsh），就可以直接改变 App 的皮肤。
+" +
+            "【代码块示例】
+```bash
+cat << 'EOF' > /data/data/com.agentwork.app/files/plugins/dark.dsh
+{\"format\":\"dsh\",\"name\":\"暗黑\",\"colors\":{\"accent\":\"#000000\"}}
+EOF
+```
+" +
+            "1. 只有收到系统返回的执行结果后，你再输出下一个代码块。
+" +
+            "2. 任务彻底完成后，停止输出代码块，直接输出一句总结。
+" +
+            "如果你明白，请回复：\"执行引擎已就位，随时准备直接生成并注入插件。\"";
 
     public AgentEngine() { }
 
@@ -148,9 +160,9 @@ public class AgentEngine {
             try {
                 JSONArray messages = new JSONArray();
                 if (history.length() == 0) {
-                    messages.put(textMsg("user", sys));
-                    messages.put(textMsg("assistant", "明白，执行大脑已就位。"));
-                    messages.put(textMsg("user", "【前置检查】\n" + preFlight()));
+                    messages.put(textMsg("user", "【系统级最高指令】你必须遵循以下设定：" + sys));
+                    messages.put(textMsg("assistant", "执行引擎已就位，随时准备直接生成并注入插件。"));
+                    messages.put(textMsg("user", "当前环境探测：\n" + preFlight() + "\n请等待我的指令，每次回复只能包含一个 bash 代码块。"));
                 } else {
                     for (int i = 0; i < history.length(); i++) messages.put(history.get(i));
                 }
