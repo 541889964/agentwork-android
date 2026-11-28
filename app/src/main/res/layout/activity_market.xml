@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DSH 插件市场（Agent 化）：双模式 + AI 搜索 + 工作流日志 + 结果列表 + 本地导入 + 已装管理 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bgDark">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="10dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="插件与项目市场"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/ink" />
+
+        <TextView
+            android:id="@+id/btnImport"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="导入"
+            android:textSize="14sp"
+            android:textColor="@color/accent"
+            android:padding="8dp" />
+    </LinearLayout>
+
+    <!-- 模式切换 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
+
+        <TextView
+            android:id="@+id/btnModePlugin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="主题插件"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:background="@color/accent"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp" />
+
+        <TextView
+            android:id="@+id/btnModeProject"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="开源项目"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/ink"
+            android:background="#331B212B"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:layout_marginLeft="8dp" />
+    </LinearLayout>
+
+    <!-- 搜索栏 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:paddingTop="8dp"
+        android:gravity="center_vertical">
+
+        <EditText
+            android:id="@+id/etQuery"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="用自然语言说想找什么，Agent 替你搜"
+            android:textColorHint="@color/inkDim"
+            android:textColor="@color/ink"
+            android:textSize="13sp"
+            android:singleLine="true"
+            android:background="@drawable/bg_input"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp" />
+
+        <TextView
+            android:id="@+id/btnSearch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AI 搜索"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:textColor="#FFFFFF"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:layout_marginLeft="8dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="描述想找的插件或项目，Agent 自动拆关键词、搜 GitHub、点评特点与热度，点行尾按钮下载转换或一键部署。"
+        android:textSize="11sp"
+        android:textColor="@color/inkDim"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingTop="6dp"
+        android:lineSpacingExtra="2dp" />
+
+    <!-- Agent 工作流日志：思考 / 调用工具 / 结果 -->
+    <ListView
+        android:id="@+id/listLog"
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:background="#33161B22"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginRight="10dp"
+        android:layout_marginTop="4dp"
+        android:transcriptMode="normal"
+        android:stackFromBottom="true" />
+
+    <!-- 结果列表 -->
+    <ListView
+        android:id="@+id/listRepos"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:padding="10dp"
+        android:clipToPadding="false" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="已安装插件（点击 = 激活/停用，长按 = 删除）"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="@color/accent"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingTop="8dp" />
+
+    <ListView
+        android:id="@+id/listLocal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:divider="#22FFFFFF"
+        android:dividerHeight="1dp"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="10dp" />
+</LinearLayout>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 会话列表条目 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvSessTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/ink" />
+
+        <TextView
+            android:id="@+id/tvSessMeta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textColor="@color/inkDim"
+            android:paddingTop="2dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvSessTag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="当前"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:textColor="@color/accent"
+        android:paddingLeft="8dp" />
+</LinearLayout>

@@ -1,0 +1,37 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.agentwork.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.agentwork.app'
+        // minSdk 21 = Android 5.0，向上全覆盖：安卓 8.1 (API 27) 完整支持
+        // 代码约束：不使用任何 API > 21 的调用（Base64/Seek 监听等均已低版本兼容实现）
+        minSdk 21
+        // targetSdk 28：保持传统存储行为，选图用 content:// 直读，无需申请任何存储权限
+        targetSdk 28
+        versionCode 3
+        versionName "3.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+// 依赖清单：okhttp 负责网络（SSE 流式更稳），其余全部来自 android.jar
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:3.14.9'
+}

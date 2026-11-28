@@ -1,0 +1,19 @@
+// AgentWork 根构建脚本 — AGP 8.1.x + JDK 17
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.1.4'
+    }
+}
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+tasks.register('clean', Delete) {
+    delete rootProject.buildDir
+}

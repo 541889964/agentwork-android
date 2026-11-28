@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置页：背景类型 / 图片 / 动态方案 / 背景分离 / 三级透明度，根布局即时预览背景 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.agentwork.app.BgView
+        android:id="@+id/bgView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="外观与背景"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/ink"
+                android:paddingBottom="4dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="改动即时生效并自动保存；返回聊天页即可看到新背景。"
+                android:textSize="12sp"
+                android:textColor="@color/inkDim"
+                android:paddingBottom="16dp" />
+
+            <!-- 背景类型 -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="背景类型" android:textSize="14sp" android:textStyle="bold"
+                android:textColor="@color/accent" android:paddingBottom="6dp" />
+
+            <RadioGroup
+                android:id="@+id/rgBgType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioButton android:id="@+id/rbColor" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="纯色" android:textColor="@color/ink" android:paddingTop="6dp" android:paddingBottom="6dp" />
+                <RadioButton android:id="@+id/rbImage" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="静态图片（相册选取）" android:textColor="@color/ink" android:paddingTop="6dp" android:paddingBottom="6dp" />
+                <RadioButton android:id="@+id/rbDynamic" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="动态渐变（流动流光）" android:textColor="@color/ink" android:paddingTop="6dp" android:paddingBottom="6dp" />
+            </RadioGroup>
+
+            <!-- 纯色选择 -->
+            <TextView android:id="@+id/headColor" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="纯色方案（点击应用）" android:textSize="13sp" android:textStyle="bold"
+                android:textColor="@color/ink" android:paddingTop="10dp" android:paddingBottom="8dp" />
+
+            <LinearLayout
+                android:id="@+id/llColors"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <!-- 静态图 -->
+            <TextView android:id="@+id/headImage" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="静态图片" android:textSize="13sp" android:textStyle="bold"
+                android:textColor="@color/ink" android:paddingTop="14dp" android:paddingBottom="8dp" />
+
+            <TextView
+                android:id="@+id/btnPickImage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="从相册选择背景图"
+                android:textSize="14sp"
+                android:textColor="#FFFFFF"
+                android:gravity="center"
+                android:padding="12dp" />
+
+            <TextView
+                android:id="@+id/tvImgState"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="11sp"
+                android:textColor="@color/inkDim"
+                android:paddingTop="6dp" />
+
+            <!-- 动态方案 -->
+            <TextView android:id="@+id/headDyn" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="动态方案（点击应用）" android:textSize="13sp" android:textStyle="bold"
+                android:textColor="@color/ink" android:paddingTop="14dp" android:paddingBottom="8dp" />
+
+            <LinearLayout
+                android:id="@+id/llDyn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <!-- DSH 插件入口 -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="DSH 插件系统" android:textSize="14sp" android:textStyle="bold"
+                android:textColor="@color/accent" android:paddingTop="20dp" android:paddingBottom="6dp" />
+
+            <TextView
+                android:id="@+id/btnMarket"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="插件市场 · 搜索 / 导入 / 转换 / 管理"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:gravity="center"
+                android:padding="12dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="支持在线搜索 Telegram 主题等现成插件生态，一键转换为 DSH 格式完全复刻（含背景图与配色）；也可导入 .dsh 插件包。插件可改配色、背景、提示词附加段与快捷指令。"
+                android:textSize="11sp"
+                android:textColor="@color/inkDim"
+                android:paddingTop="6dp"
+                android:lineSpacingExtra="3dp" />
+
+            <!-- 背景分离 -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="背景分离" android:textSize="14sp" android:textStyle="bold"
+                android:textColor="@color/accent" android:paddingTop="20dp" android:paddingBottom="4dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="聊天区透出全局背景"
+                        android:textSize="14sp"
+                        android:textColor="@color/ink" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="关闭后聊天区恢复纯色底，更省电更清晰"
+                        android:textSize="11sp"
+                        android:textColor="@color/inkDim" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/swSeparate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- 三级透明度 -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="分层透明度" android:textSize="14sp" android:textStyle="bold"
+                android:textColor="@color/accent" android:paddingTop="18dp" android:paddingBottom="4dp" />
+
+            <TextView android:id="@+id/lbGlobal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="全局背景浓度" android:textSize="12sp" android:textColor="@color/inkDim" android:paddingTop="8dp" />
+            <SeekBar android:id="@+id/sbGlobal" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+            <TextView android:id="@+id/lbMask" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="聊天遮罩浓度（文字可读性）" android:textSize="12sp" android:textColor="@color/inkDim" android:paddingTop="8dp" />
+            <SeekBar android:id="@+id/sbMask" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+            <TextView android:id="@+id/lbBubble" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="气泡不透明度" android:textSize="12sp" android:textColor="@color/inkDim" android:paddingTop="8dp" />
+            <SeekBar android:id="@+id/sbBubble" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+            <!-- Agent 步数 -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="执行引擎" android:textSize="14sp" android:textStyle="bold"
+                android:textColor="@color/accent" android:paddingTop="18dp" android:paddingBottom="4dp" />
+
+            <TextView android:id="@+id/lbSteps" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Agent 最大执行步数：20" android:textSize="12sp" android:textColor="@color/inkDim" android:paddingTop="4dp" />
+            <SeekBar android:id="@+id/sbSteps" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="每轮任务开始前引擎会自动做前置检查（探测 git/python/clang/node 等工具链与存储），结果注入上下文；缺依赖时 Agent 自动用国内镜像安装。"
+                android:textSize="11sp"
+                android:textColor="@color/inkDim"
+                android:paddingTop="6dp"
+                android:lineSpacingExtra="3dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="会话记录随本地文件持久化：退出应用、清理后台后重新进入，上一次的对话与执行上下文都会原样恢复，可直接继续对话。"
+                android:textSize="11sp"
+                android:textColor="@color/inkDim"
+                android:paddingTop="20dp"
+                android:lineSpacingExtra="3dp" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

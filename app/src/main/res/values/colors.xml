@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主色：砖红（与 Web 版一致的杂志风基调） -->
+    <color name="accent">#C0392B</color>
+    <color name="accentDark">#8C2F24</color>
+    <color name="ink">#E8E6E3</color>
+    <color name="inkDim">#9AA0A8</color>
+    <color name="bgDark">#0E1116</color>
+    <color name="bubbleUser">#8C2F24</color>
+    <color name="bubbleAI">#232A33</color>
+    <color name="toolCard">#1B212B</color>
+    <color name="codeBg">#161B22</color>
+    <color name="ok">#4CAF7D</color>
+    <color name="warn">#E0A93B</color>
+    <color name="err">#D95555</color>
+    <color name="maskBase">#080B10</color>
+</resources>
