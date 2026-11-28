@@ -22,12 +22,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * 会话管理：列表（标题/更新时间/条数）+ 新建 / 切换（点击）/ 删除与重命名（长按）。
- * 当前会话高亮显示；切换后回聊天页自动恢复对应上下文。
- */
 public class SessionsActivity extends Activity {
-
     private JSONArray sessions = new JSONArray();
     private TextView tvCurrent;
     private SessionAdapter adapter;
@@ -56,7 +51,7 @@ public class SessionsActivity extends Activity {
                 return;
             }
             ChatStore.setCurrent(this, sid);
-            finish(); // 回聊天页，onResume 检测指针变化自动重载
+            finish();
         });
 
         list.setOnItemLongClickListener((p, v, pos, id) -> {
@@ -83,7 +78,9 @@ public class SessionsActivity extends Activity {
     private void refresh() {
         sessions = ChatStore.list(this);
         String cur = ChatStore.currentId(this);
-        tvCurrent.setText("当前会话：" + cur.equals(ChatStore.DEFAULT_ID) ? "默认会话" : cur);
+        // 修复三目运算符优先级
+        String displayTitle = cur.equals(ChatStore.DEFAULT_ID) ? "默认会话" : cur;
+        tvCurrent.setText("当前会话：" + displayTitle);
         adapter.notifyDataSetChanged();
     }
 
@@ -96,7 +93,7 @@ public class SessionsActivity extends Activity {
     }
 
     private void rename(String sid, String oldTitle) {
-        final android.widget.EditText et = new android.widget.EditText(this);
+        final EditText et = new EditText(this);
         et.setText(oldTitle);
         et.setSelection(et.getText().length());
         new AlertDialog.Builder(this)

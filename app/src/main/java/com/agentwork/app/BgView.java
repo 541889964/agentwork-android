@@ -14,10 +14,6 @@ import android.view.animation.LinearInterpolator;
 
 import java.io.File;
 
-/**
- * 背景系统：纯色 / 静态图片 / 动态渐变（流光），统一全局不透明度。
- * 三套流动方案：暗夜极光 / 深海蓝调 / 熔岩砖红。
- */
 public class BgView extends View {
 
     public static final int MODE_COLOR = 0;
@@ -45,7 +41,8 @@ public class BgView extends View {
 
     public void apply(Prefs p) {
         String type = p.bgType();
-        mode = BG_DYNAMIC.equals(type) ? MODE_DYNAMIC : (BG_IMAGE.equals(type) ? MODE_IMAGE : MODE_COLOR);
+        // 修复常量引用，加上 Prefs. 前缀
+        mode = Prefs.BG_DYNAMIC.equals(type) ? MODE_DYNAMIC : (Prefs.BG_IMAGE.equals(type) ? MODE_IMAGE : MODE_COLOR);
         color = p.bgColor();
         scheme = p.dynScheme();
         if (scheme < 0 || scheme >= SCHEMES.length) scheme = 0;
@@ -57,11 +54,11 @@ public class BgView extends View {
                 File f = new File(path);
                 if (f.exists()) {
                     BitmapFactory.Options o = new BitmapFactory.Options();
-                    o.inSampleSize = 2; // 控内存
+                    o.inSampleSize = 2;
                     bmp = BitmapFactory.decodeFile(path, o);
                 }
             }
-            if (bmp == null) mode = MODE_COLOR; // 图失效自动回落
+            if (bmp == null) mode = MODE_COLOR;
         }
         setupAnim();
         invalidate();
@@ -98,7 +95,6 @@ public class BgView extends View {
             paint.setStyle(Paint.Style.FILL);
             canvas.drawColor(color);
         } else if (mode == MODE_IMAGE && bmp != null) {
-            // centerCrop
             float scale = Math.max(w / (float) bmp.getWidth(), h / (float) bmp.getHeight());
             Matrix m = new Matrix();
             m.setScale(scale, scale);
@@ -106,7 +102,6 @@ public class BgView extends View {
             canvas.drawBitmap(bmp, m, paint);
         } else {
             int[] c = SCHEMES[scheme];
-            // 角度随时间旋转 + 色标相位流动
             float angle = (float) (Math.PI * 2 * t);
             float cx = w / 2f, cy = h / 2f, r = (float) Math.hypot(w, h) / 2f;
             float x1 = cx - (float) Math.cos(angle) * r, y1 = cy - (float) Math.sin(angle) * r;

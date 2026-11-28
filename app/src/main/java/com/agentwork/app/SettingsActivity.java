@@ -16,10 +16,6 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/**
- * 设置页：背景类型 / 纯色 / 相册图 / 动态方案 / 背景分离 / 三级透明度 / DSH 插件入口。
- * 所有改动即时生效并自动保存（含实时预览）。
- */
 public class SettingsActivity extends Activity {
 
     private static final int REQ_PICK = 41;
@@ -28,7 +24,8 @@ public class SettingsActivity extends Activity {
     private BgView bgView;
     private TextView tvImgState;
 
-    private static final int[][] COLOR_SWATCHES = {
+    // 修复类型：改成 Object[][]
+    private static final Object[][] COLOR_SWATCHES = {
             {0xFF0E1116, "墨黑"}, {0xFF10141C, "深空灰"}, {0xFF101B2D, "深海蓝"},
             {0xFF1A0E10, "暗酒红"}, {0xFF141F16, "松烟绿"}, {0xFF1A0F1E, "紫夜"},
             {0xFFE9E7E1, "宣纸白"}, {0xFF241C1A, "咖啡棕"},
@@ -51,11 +48,9 @@ public class SettingsActivity extends Activity {
         SeekBar sbMask = findViewById(R.id.sbMask);
         SeekBar sbBubble = findViewById(R.id.sbBubble);
 
-        // 入口：插件市场
         findViewById(R.id.btnMarket).setOnClickListener(v ->
                 startActivity(new Intent(this, PluginMarketActivity.class)));
 
-        // 背景类型
         String type = prefs.bgType();
         if (Prefs.BG_IMAGE.equals(type)) rg.check(R.id.rbImage);
         else if (Prefs.BG_DYNAMIC.equals(type)) rg.check(R.id.rbDynamic);
@@ -70,8 +65,10 @@ public class SettingsActivity extends Activity {
             refresh();
         });
 
-        // 纯色色板
-        for (int[] sw : COLOR_SWATCHES) {
+        for (Object[] sw : COLOR_SWATCHES) {
+            final int colorVal = (Integer) sw[0];
+            final String colorName = (String) sw[1];
+            
             LinearLayout wrap = new LinearLayout(this);
             wrap.setOrientation(LinearLayout.VERTICAL);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
@@ -79,12 +76,12 @@ public class SettingsActivity extends Activity {
             View block = new View(this);
             GradientDrawable d = new GradientDrawable();
             d.setCornerRadius(dp(12));
-            d.setColor(sw[0]);
+            d.setColor(colorVal);
             d.setStroke(1, 0x33FFFFFF);
             block.setBackground(d);
             block.setLayoutParams(new LinearLayout.LayoutParams(dp(34), dp(34)));
             TextView name = new TextView(this);
-            name.setText(sw[1]);
+            name.setText(colorName);
             name.setTextSize(9);
             name.setTextColor(0xFF9AA0A8);
             name.setGravity(android.view.Gravity.CENTER);
@@ -95,7 +92,7 @@ public class SettingsActivity extends Activity {
             wrap.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
             block.setOnClickListener(v -> {
                 prefs.put("bgType", Prefs.BG_COLOR);
-                prefs.put("bgColor", sw[0]);
+                prefs.put("bgColor", colorVal);
                 rg.check(R.id.rbColor);
                 syncHead(Prefs.BG_COLOR);
                 refresh();
@@ -103,7 +100,6 @@ public class SettingsActivity extends Activity {
             llColors.addView(wrap);
         }
 
-        // 动态方案
         String[] dynNames = {"暗夜极光", "深海蓝调", "熔岩砖红"};
         for (int i = 0; i < BgView.SCHEMES.length; i++) {
             int idx = i;
@@ -135,21 +131,18 @@ public class SettingsActivity extends Activity {
             llDyn.addView(row);
         }
 
-        // 静态图选择（content:// 直读，零权限）
         findViewById(R.id.btnPickImage).setOnClickListener(v -> {
             Intent it = new Intent(Intent.ACTION_GET_CONTENT);
             it.setType("image/*");
             startActivityForResult(it, REQ_PICK);
         });
 
-        // 背景分离
         swSep.setChecked(prefs.separate());
         swSep.setOnCheckedChangeListener((b, checked) -> {
             prefs.put("separate", checked);
             refresh();
         });
 
-        // 三级透明度
         sbGlobal.setMax(100); sbGlobal.setProgress(prefs.globalAlpha());
         sbMask.setMax(255);   sbMask.setProgress(prefs.maskAlpha());
         sbBubble.setMax(100); sbBubble.setProgress(prefs.bubbleAlpha());
@@ -157,7 +150,6 @@ public class SettingsActivity extends Activity {
         sbMask.setOnSeekBarChangeListener(simpleSeek(v -> { prefs.put("maskAlpha", v); refresh(); }));
         sbBubble.setOnSeekBarChangeListener(simpleSeek(v -> { prefs.put("bubbleAlpha", v); refresh(); }));
 
-        // Agent 步数调节（3-50，调大给复杂部署任务更多轮次）
         SeekBar sbSteps = findViewById(R.id.sbSteps);
         TextView lbSteps = findViewById(R.id.lbSteps);
         sbSteps.setMax(47);
@@ -172,7 +164,17 @@ public class SettingsActivity extends Activity {
         refresh();
     }
 
-    
+    private interface IntFn { void run(int v); }
+
+    private SeekBar.OnSeekBarChangeListener simpleSeek(IntFn fn) {
+        return new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int v, boolean fromUser) {
+                if (fromUser) fn.run(v);
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) { }
+        };
+    }
 
     private void syncHead(String type) {
         findViewById(R.id.headColor).setVisibility(Prefs.BG_COLOR.equals(type) ? View.VISIBLE : View.GONE);
@@ -198,8 +200,6 @@ public class SettingsActivity extends Activity {
         if (Prefs.BG_IMAGE.equals(t)) syncHead(t);
     }
 
-    
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -222,17 +222,5 @@ public class SettingsActivity extends Activity {
 
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
-    }
-
-    
-
-    /** API 21 兼容的 SeekBar 监听 */
-    private interface IntFn { void run(int v); }
-    private SeekBar.OnSeekBarChangeListener simpleSeek(IntFn fn) {
-        return new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int v, boolean fromUser) { if (fromUser) fn.run(v); }
-            @Override public void onStartTrackingTouch(SeekBar s) { }
-            @Override public void onStopTrackingTouch(SeekBar s) { }
-        };
     }
 }
