@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
         ChatStore.save(this, sessionId, sessionTitle, engine.getConversationId(), engine.exportMessages(), msgs);
     }
 
-            // ---------------- 发送与引擎回调 ----------------
+                // ---------------- 发送与引擎回调 ----------------
     private void send() {
         String text = etInput.getText().toString().trim();
         if (text.isEmpty()) return;
@@ -263,7 +263,7 @@ public class MainActivity extends Activity {
                     if (activeToolMsg[0] == null) {
                         activeToolMsg[0] = new Msg(Msg.T_TOOL, "");
                         activeToolMsg[0].cmd = "▶ 正在执行底层指令链...";
-                        activeToolMsg[0].result = ""; 
+                        activeToolMsg[0].result = "";
                         activeToolMsg[0].running = true;
                         msgs.add(activeToolMsg[0]);
                     }
@@ -282,9 +282,7 @@ public class MainActivity extends Activity {
 " + result + "
 
 ";
-                        if (!ok) {
-                            activeToolMsg[0].cmd = "▶ 执行遇到阻碍，正在尝试自愈...";
-                        }
+                        if (!ok) activeToolMsg[0].cmd = "▶ 执行遇到阻碍，正在尝试自愈...";
                     }
                     adapter.notifyDataSetChanged();
                 });
@@ -296,8 +294,8 @@ public class MainActivity extends Activity {
                         activeToolMsg[0].cmd = "✅ 执行链路已完成 (点击查看详情)";
                         activeToolMsg[0].running = false;
                         activeToolMsg[0].ok = true;
-                        activeToolMsg[0].expanded = false; 
-                        activeToolMsg[0] = null; 
+                        activeToolMsg[0].expanded = false;
+                        activeToolMsg[0] = null;
                     }
                     setSending(false);
                     saveSession();
@@ -312,7 +310,7 @@ public class MainActivity extends Activity {
                         activeToolMsg[0].ok = false;
                         activeToolMsg[0].result += "
 [异常] " + msg;
-                        activeToolMsg[0].expanded = true; 
+                        activeToolMsg[0].expanded = true;
                         activeToolMsg[0] = null;
                     } else {
                         msgs.add(new Msg(Msg.T_STATUS, "✗ " + msg));
