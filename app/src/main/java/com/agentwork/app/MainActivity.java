@@ -213,9 +213,7 @@ public class MainActivity extends Activity {
         if ("replace".equals(prefs.promptMode()) && !prefs.promptReplace().isEmpty()) {
             sysOverride = prefs.promptReplace();
         } else if (!prefs.promptAppend().isEmpty()) {
-            sysOverride = AgentEngine.SYSTEM_PROMPT + "
-【附加指令】
-" + prefs.promptAppend();
+            sysOverride = AgentEngine.SYSTEM_PROMPT + "\n【附加指令】\n" + prefs.promptAppend();
         }
 
         engine.startAgent(text, new AgentEngine.Callback() {
@@ -267,10 +265,7 @@ public class MainActivity extends Activity {
                         activeToolMsg[0].running = true;
                         msgs.add(activeToolMsg[0]);
                     }
-                    activeToolMsg[0].result += "【执行命令】
-" + cmd + "
-
-";
+                    activeToolMsg[0].result += "【执行命令】\n" + cmd + "\n\n";
                     adapter.notifyDataSetChanged();
                 });
             }
@@ -278,10 +273,7 @@ public class MainActivity extends Activity {
             @Override public void onToolResult(String cmd, boolean ok, String result) {
                 runOnUiThread(() -> {
                     if (activeToolMsg[0] != null) {
-                        activeToolMsg[0].result += "【执行结果】" + (ok ? "✅" : "❌") + "
-" + result + "
-
-";
+                        activeToolMsg[0].result += "【执行结果】" + (ok ? "✅" : "❌") + "\n" + result + "\n\n";
                         if (!ok) activeToolMsg[0].cmd = "▶ 执行遇到阻碍，正在尝试自愈...";
                     }
                     adapter.notifyDataSetChanged();
@@ -308,8 +300,7 @@ public class MainActivity extends Activity {
                         activeToolMsg[0].cmd = "❌ 执行链路异常中断";
                         activeToolMsg[0].running = false;
                         activeToolMsg[0].ok = false;
-                        activeToolMsg[0].result += "
-[异常] " + msg;
+                        activeToolMsg[0].result += "\n[异常] " + msg;
                         activeToolMsg[0].expanded = true;
                         activeToolMsg[0] = null;
                     } else {
